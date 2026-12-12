@@ -69,11 +69,12 @@ impl SqliteStorage {
             timestamp TEXT
         );
         
-        CREATE TABLE IF NOT EXISTS system_metrics (
+        CREATE TABLE IF NOT EXISTS resource_usage_metrics (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
-            cpu_usage REAL,
-            memory_used INTEGER,
-            memory_total INTEGER,
+            process_cpu_usage REAL,
+            process_memory_used INTEGER,
+            thread_count INTEGER,
+            open_file_handles INTEGER,
             timestamp TEXT
         );
         "#;
@@ -131,6 +132,39 @@ impl SqliteStorage {
             &metrics.cpu_usage.to_string(),
             &metrics.memory_used.to_string(),
             &metrics.memory_total.to_string(),
+            &metrics.timestamp.to_rfc3339()
+        ])?;
+        
+        Ok(())
+    }
+
+    pub fn save_model_performance_metrics(&self, metrics: &crate::telemetry::metrics::ModelPerformanceMetrics) -> SqliteResult<()> {
+        let mut stmt = self.connection.prepare(
+            "INSERT INTO model_performance_metrics (model_name, tokens_per_second, context_window_size, inference_latency_ms, memory_usage_mb, timestamp) VALUES (?1, ?2, ?3, ?4, ?5, ?6)"
+        )?;
+        
+        stmt.execute([
+            &metrics.model_name,
+            &metrics.tokens_per_second.to_string(),
+            &metrics.context_window_size.to_string(),
+            &metrics.inference_latency_ms.to_string(),
+            &metrics.memory_usage_mb.to_string(),
+            &metrics.timestamp.to_rfc3339()
+        ])?;
+        
+        Ok(())
+    }
+
+    pub fn save_resource_usage_metrics(&self, metrics: &crate::telemetry::metrics::ResourceUsageMetrics) -> SqliteResult<()> {
+        let mut stmt = self.connection.prepare(
+            "INSERT INTO resource_usage_metrics (process_cpu_usage, process_memory_used, thread_count, open_file_handles, timestamp) VALUES (?1, ?2, ?3, ?4, ?5)"
+        )?;
+        
+        stmt.execute([
+            &metrics.process_cpu_usage.to_string(),
+            &metrics.process_memory_used.to_string(),
+            &metrics.thread_count.to_string(),
+            &metrics.open_file_handles.to_string(),
             &metrics.timestamp.to_rfc3339()
         ])?;
         

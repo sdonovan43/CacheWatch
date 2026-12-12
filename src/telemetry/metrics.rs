@@ -32,3 +32,31 @@ pub struct SystemMetrics {
     pub memory_total: i64,
     pub timestamp: DateTime<chrono::Utc>,
 }
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ModelPerformanceMetrics {
+    pub model_name: String,
+    pub tokens_per_second: f64,
+    pub context_window_size: u32,
+    pub inference_latency_ms: f64,
+    pub memory_usage_mb: f64,
+    pub timestamp: DateTime<chrono::Utc>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ResourceUsageMetrics {
+    pub process_cpu_usage: f64,
+    pub process_memory_used: i64,
+    pub thread_count: u32,
+    pub open_file_handles: u32,
+    pub timestamp: DateTime<chrono::Utc>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct AllMetrics {
+    pub ollama_metrics: OllamaMetrics,
+    pub gpu_metrics: Option<GpuMetrics>,
+    pub system_metrics: Option<SystemMetrics>,
+    pub model_performance_metrics: Option<ModelPerformanceMetrics>,
+    pub resource_usage_metrics: Option<ResourceUsageMetrics>,
+}
